@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: alegre, de viaje escolar. IDEA: un pasaporte que se sella en cada maravilla.
-   PICTURE: el mapa impreso cobra vida en 3D. COLOUR: azul marino, dorado, papel; cada parada con su color.
+   PICTURE: el mapa digital cobra vida en 3D. COLOUR: azul marino, dorado, papel; cada parada con su color.
    TYPE: Baloo 2 para títulos, Nunito para texto. LAYOUT: cámara a pantalla completa, HUD arriba, navegación abajo. */
 :root{--navy:#1d3557;--gold:#f2b134;--paper:#fff8e7;--ink:#2a2118;--acc:#f2b134}
 *{box-sizing:border-box;min-width:0}
@@ -45,8 +45,8 @@ button{font:inherit;cursor:pointer}
   <div class="pp">
     <div class="kick">Proyecto Final · Comunicación Interactiva</div>
     <h1>Pasaporte a las Maravillas</h1>
-    <p>Tour en realidad aumentada por Chichén Itzá, el Coliseo y el Taj Mahal. Apunta la cámara al mapa impreso y mira cómo cobra vida.</p>
-    <img class="thumb" id="thumb" alt="Mapa impreso: Ruta de las Maravillas">
+    <p>Tour en realidad aumentada por Chichén Itzá, el Coliseo y el Taj Mahal. Apunta la cámara al mapa digital y mira cómo cobra vida.</p>
+    <img class="thumb" id="thumb" alt="Mapa digital: Ruta de las Maravillas">
     <div class="btns">
       <button class="b1" id="goAR">Abrir cámara (AR)</button>
       <button class="b2" id="goPrev">Ver sin cámara</button>
@@ -68,7 +68,7 @@ button{font:inherit;cursor:pointer}
 #scan p{position:absolute;left:0;right:0;bottom:-58px;margin:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.7)}
 @keyframes sweep{from{top:8%}to{top:90%}}
 </style>
-<div id="scan" class="hidden"><div class="box"><div class="line"></div><p>Apunta la cámara al mapa impreso</p></div></div>
+<div id="scan" class="hidden"><div class="box"><div class="line"></div><p>Apunta la cámara al mapa digital</p></div></div>
 
 <style>
 #hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
@@ -152,7 +152,7 @@ var MAP_IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAw
 /* ======================= CONFIGURACIÓN ======================= */
 var AUTOR = 'Tu nombre aquí';            // ← cambia por tu(s) nombre(s)
 var CURSO = 'Comunicación Interactiva · Proyecto Final';
-var MAPC = { lon0:-125, lon1:105, lat0:72, lat1:-45 };   // igual que el mapa impreso
+var MAPC = { lon0:-125, lon1:105, lat0:72, lat1:-45 };   // igual que el mapa digital
 
 /* ======================= DIBUJOS (canvas) ======================= */
 var FONT_T = '"Baloo 2", "Trebuchet MS", sans-serif';
@@ -683,6 +683,7 @@ async function startAR(){
   var buf; try{ buf=await compileTarget(); }catch(e){ status('No se pudo preparar el mapa. Prueba «Ver sin cámara».'); $('goPrev').disabled=false; $('goAR').disabled=false; return; }
   var url=URL.createObjectURL(new Blob([buf]));
   mode='ar'; showHud(); $('scan').classList.remove('hidden');
+  document.documentElement.style.background='transparent'; document.body.style.background='transparent';
   scene=document.createElement('a-scene');
   scene.setAttribute('mindar-image',{imageTargetSrc:url,uiScanning:'#scan',uiLoading:'no',uiError:'no',filterMinCF:0.0001,filterBeta:0.001,autoStart:true});
   scene.setAttribute('renderer','colorManagement: true; antialias: true');
@@ -694,7 +695,7 @@ async function startAR(){
   var firstFound=true;
   target.addEventListener('targetFound',function(){ if(firstFound || Date.now()-lostAt>2500){ if(!finalOn) intro(); } firstFound=false; });
   target.addEventListener('targetLost',function(){ lostAt=Date.now(); });
-  scene.addEventListener('arError',function(){ $('scan').classList.add('hidden'); scene.parentNode.removeChild(scene); scene=null; C=null; $('hud').classList.add('hidden'); $('nav').classList.add('hidden'); $('start').hidden=false; $('goPrev').disabled=false; $('goAR').disabled=false; status('No se pudo abrir la cámara (¿diste permiso?). Puedes usar «Ver sin cámara».'); });
+  scene.addEventListener('arError',function(){ document.documentElement.style.background=''; document.body.style.background=''; $('scan').classList.add('hidden'); scene.parentNode.removeChild(scene); scene=null; C=null; $('hud').classList.add('hidden'); $('nav').classList.add('hidden'); $('start').hidden=false; $('goPrev').disabled=false; $('goAR').disabled=false; status('No se pudo abrir la cámara (¿diste permiso?). Puedes usar «Ver sin cámara».'); });
 }
 
 /* HUD y botones */
